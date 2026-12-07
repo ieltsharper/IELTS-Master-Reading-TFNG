@@ -6,23 +6,31 @@
 <title>Master Reading - True / False / Not Given</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;background:#f7f5f2;padding:20px;font-size:15px;color:#1c1917}
-  .layout{max-width:800px;margin:0 auto}
-  @media (min-width:761px){body{padding-right:116px}.ih-topbar{margin-right:-116px!important}}
-  .side{position:fixed;top:55px;right:0;bottom:0;width:96px;overflow-y:auto;background:#fff;border-left:1px solid #e7e5e4;padding:12px 8px;z-index:5}
-  .side .side-title{font-size:.72em;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#78716c;margin-bottom:8px;text-align:center}
-  .container{flex:1;min-width:0;max-width:760px;margin:0 auto;background:#fff;border:1px solid #e7e5e4;border-radius:16px;padding:30px}
-  @media (max-width:760px){.side{position:static;width:auto;border:1px solid #e7e5e4;border-radius:16px;margin-bottom:16px}.chips{flex-direction:row!important}.ih-topbar{position:static!important}}
-  h1{font-size:1.4em;color:#f96c1b;margin-bottom:6px}
+  body{font-family:ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;background:#f7f5f2;padding:0;font-size:15px;color:#1c1917}
+  .stage{display:grid;grid-template-columns:1fr 1fr}
+  .pane{padding:20px 26px}
+  .pane.left{background:#faf8f5;border-right:1px solid #e7e5e4}
+  .pane.right{background:#fff}
+  .pane-label{font-size:.72em;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#78716c;margin-bottom:10px}
+  .bottombar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;align-items:center;gap:14px;background:#fff;border-top:1px solid #e7e5e4;padding:8px 16px}
+  body{padding-bottom:64px}
+  @media (min-width:900px){
+    body{height:100vh;display:flex;flex-direction:column;overflow:hidden;padding-bottom:0}
+    .stage{flex:1;min-height:0}
+    .pane{overflow-y:auto}
+    .bottombar{position:static;flex:none}
+  }
+  @media (max-width:899px){.stage{grid-template-columns:1fr}.pane.left{border-right:none;border-bottom:1px solid #e7e5e4}.ih-topbar{position:static!important}}
+  h1{font-size:1.3em;color:#f96c1b;margin-bottom:6px}
   .intro{background:#faf8f5;border-left:4px solid #c2410c;padding:12px 15px;margin:14px 0 18px;font-size:.92em;border-radius:4px}
-  .chips{display:flex;flex-direction:column;flex-wrap:nowrap;gap:6px;margin-bottom:6px}
-  .chip{width:100%;min-width:44px;padding:7px 8px;border:1px solid #d6d3d1;border-radius:10px;background:#fff;color:#1c1917;font-size:.82em;font-weight:600;cursor:pointer}
+  .chips{display:flex;flex-direction:row;flex-wrap:nowrap;gap:6px;overflow-x:auto;flex:1;min-width:0;padding:2px 0}
+  .chip{flex:none;min-width:48px;padding:7px 12px;border:1px solid #d6d3d1;border-radius:10px;background:#fff;color:#1c1917;font-size:.82em;font-weight:600;cursor:pointer}
   .chip.cur{border-color:#c2410c;background:#fff7ed;color:#c2410c}
   .chip.done{background:#e6f9f0;border-color:#22c55e;color:#166534}
   .chip.part{background:#fff8e1;border-color:#f59e0b;color:#92400e}
-  .total{font-size:.78em;color:#57534e;text-align:center;line-height:1.35;margin-top:8px}
+  .total{font-size:.8em;color:#57534e;white-space:nowrap;flex:none}
   .exercise-title{font-size:1.1em;font-weight:700;color:#c2410c;margin-bottom:10px;border-bottom:2px solid #fde3c8;padding-bottom:5px}
-  .passage{background:#faf8f5;border:1px solid #e7e5e4;border-radius:8px;padding:14px 18px;margin-bottom:16px;line-height:1.65;font-size:.95em}
+  .passage{line-height:1.7;font-size:.96em}
   .passage p+p{margin-top:10px}
   .instr{background:#fff7ed;border:1px solid #fed7aa;border-radius:6px;padding:10px 14px;margin-bottom:14px;font-size:.9em;line-height:1.55}
   .instr p+p{margin-top:3px}
@@ -45,7 +53,7 @@
   .nav{background:#fff;border:1px solid #e7e5e4;color:#1c1917}
   #scoreBox{display:none;margin-top:16px;padding:14px 18px;background:#fff7ed;border-radius:8px;border-left:4px solid #c2410c}
   .score-num{font-size:1.4em;font-weight:700;color:#c2410c}
-  .ih-topbar{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#fff;border-bottom:1px solid #e7e5e4;padding:10px 20px;margin:-20px -20px 20px}
+  .ih-topbar{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#fff;border-bottom:1px solid #e7e5e4;padding:10px 20px;margin:0}
   .ih-brand{display:inline-flex;align-items:center;gap:10px;color:#f96c1b;font-weight:700;font-size:1.05rem;text-decoration:none}
   .ih-mark{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#c2410c;color:#fff;font-size:.8rem;font-weight:800;flex:none}
   .ih-page{margin-left:auto;color:#78716c;font-weight:700;font-size:.9rem;white-space:nowrap}
@@ -60,13 +68,9 @@
   <a class="ih-brand" href="https://ieltsharper.github.io/portal/"><span class="ih-mark" aria-hidden="true">IH</span>IELTS Harper Portal</a>
   <span class="ih-page">Master Reading - TFNG</span>
 </nav>
-<div class="layout">
-<aside class="side" aria-label="Exercises">
-  <div class="side-title">Exercises</div>
-  <div class="chips" id="chips"></div>
-  <div class="total" id="total"></div>
-</aside>
-<div class="container">
+<div class="stage">
+<section class="pane left exercise" id="passagePane" aria-label="Passage"></section>
+<section class="pane right" id="rightPane" aria-label="Questions">
   <h1>True / False / Not Given</h1>
   <div class="intro">Read the passage, then choose TRUE, FALSE or NOT GIVEN (or YES, NO or NOT GIVEN) for each statement.</div>
   <div class="exercise" id="exercise"></div>
@@ -77,8 +81,12 @@
     <button class="act nav" id="nextBtn">Next &rarr;</button>
   </div>
   <div id="scoreBox"></div>
+</section>
 </div>
-</div>
+<footer class="bottombar" aria-label="Exercises">
+  <div class="total" id="total"></div>
+  <div class="chips" id="chips"></div>
+</footer>
 <script>
 const KIND = "tfng";
 const STORE = "ih-ielts-master-reading-tfng";
@@ -98,7 +106,7 @@ function render() {
   const e = EXERCISES[cur];
   const parts = [];
   parts.push('<div class="exercise-title">Exercise ' + esc(e.id) + "</div>");
-  parts.push('<div class="passage">' + e.passage.map((p) => "<p>" + esc(p) + "</p>").join("") + "</div>");
+  const left = ['<div class="pane-label">Passage</div><div class="passage">' + e.passage.map((p) => "<p>" + esc(p) + "</p>").join("") + "</div>"];
   if (e.instr && e.instr.length) parts.push('<div class="instr">' + e.instr.map((p) => "<p>" + esc(p) + "</p>").join("") + "</div>");
   if (e.options && e.options.length)
     parts.push('<div class="opts">' + e.options.map((o) => "<div><b>" + esc(o[0]) + (/^[A-H]$/.test(o[0]) ? "." : "") + "</b> " + esc(o[1]) + "</div>").join("") + "</div>");
@@ -111,7 +119,9 @@ function render() {
     qs.push('<div class="question" data-i="' + i + '"><span class="q">' + (e.questions.length > 1 ? i + 1 + ". " : "") + esc(q.q) + (multi ? " (choose " + e.key[i].length + ")" : "") + "</span>" +
       q.opts.map((o) => '<label class="choice"><input type="' + (multi ? "checkbox" : "radio") + '" name="q' + i + '" value="' + o[0] + '"><span><b>' + o[0] + ".</b> " + esc(o[1]) + "</span></label>").join("") + '<div class="feedback"></div></div>');
   });
+  $("passagePane").innerHTML = left.join("");
   $("exercise").innerHTML = parts.join("") + qs.join("");
+  $("passagePane").scrollTop = 0; $("rightPane").scrollTop = 0;
   $("scoreBox").style.display = "none";
   $("checkBtn").style.display = "inline-block";
   $("retryBtn").style.display = "none";
@@ -194,7 +204,7 @@ function chips() {
   const doneN = EXERCISES.filter((e) => saved[e.id]).length;
   $("total").textContent = doneN + " of " + EXERCISES.length + " done";
   const c = $("chips").querySelector(".cur");
-  if (c && c.scrollIntoView) c.scrollIntoView({ block: "nearest" });
+  if (c && c.scrollIntoView) c.scrollIntoView({ block: "nearest", inline: "center" });
 }
 
 $("chips").addEventListener("click", (ev) => { const b = ev.target.closest(".chip"); if (b) { cur = +b.dataset.n; render(); window.scrollTo(0, 0); } });
