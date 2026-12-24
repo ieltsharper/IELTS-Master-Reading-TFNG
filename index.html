@@ -102,6 +102,16 @@ const norm = (s) => String(s).toLowerCase().replace(/[^a-z0-9£%$ ]+/g, " ").rep
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(STORE) || "{}"); } catch (e) {}
 let cur = 0;
+// Answers not checked yet, per exercise, until the page is closed. Never in STORE: an entry there means "checked".
+const drafts = {};
+const answered = (ans) => ans.some((a) => a.length > 0);
+function go(n) {
+  const id = EXERCISES[cur].id;
+  if (!saved[id]) { const ans = collect(); if (answered(ans)) drafts[id] = ans; else delete drafts[id]; }
+  cur = n;
+  render();
+  window.scrollTo(0, 0);
+}
 
 function setLetters(k) { return Array.isArray(k) ? k : [k]; }
 
@@ -130,6 +140,7 @@ function render() {
   $("retryBtn").style.display = "none";
   const s = saved[e.id];
   if (s) { fill(s.answers); mark(true); }
+  else if (drafts[e.id]) fill(drafts[e.id]);
   chips();
   location.hash = "ex-" + e.id;
 }
@@ -193,7 +204,7 @@ function mark(silent) {
   const total = ans.length;
   $("scoreBox").style.display = "block";
   $("scoreBox").innerHTML = '<span class="score-num">' + right + " / " + total + "</span> correct (" + Math.round((right / total) * 100) + "%)";
-  if (!silent) { saved[e.id] = { answers: ans, right: right, total: total }; try { localStorage.setItem(STORE, JSON.stringify(saved)); } catch (x) {} }
+  if (!silent) { delete drafts[e.id]; saved[e.id] = { answers: ans, right: right, total: total }; try { localStorage.setItem(STORE, JSON.stringify(saved)); } catch (x) {} }
   else saved[e.id].right = right;
   chips();
 }
@@ -210,9 +221,9 @@ function chips() {
   if (c && c.scrollIntoView) c.scrollIntoView({ block: "nearest", inline: "center" });
 }
 
-$("chips").addEventListener("click", (ev) => { const b = ev.target.closest(".chip"); if (b) { cur = +b.dataset.n; render(); window.scrollTo(0, 0); } });
-$("prevBtn").onclick = () => { if (cur > 0) { cur--; render(); window.scrollTo(0, 0); } };
-$("nextBtn").onclick = () => { if (cur < EXERCISES.length - 1) { cur++; render(); window.scrollTo(0, 0); } };
+$("chips").addEventListener("click", (ev) => { const b = ev.target.closest(".chip"); if (b) go(+b.dataset.n); });
+$("prevBtn").onclick = () => { if (cur > 0) go(cur - 1); };
+$("nextBtn").onclick = () => { if (cur < EXERCISES.length - 1) go(cur + 1); };
 $("checkBtn").onclick = () => { if (collect().every((a) => (Array.isArray(a) ? a.length === 0 : a === ""))) { alert("Answer at least one question first."); return; } mark(false); };
 $("retryBtn").onclick = () => { delete saved[EXERCISES[cur].id]; try { localStorage.setItem(STORE, JSON.stringify(saved)); } catch (x) {} render(); };
 
